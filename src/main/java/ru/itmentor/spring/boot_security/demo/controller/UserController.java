@@ -8,13 +8,12 @@ import org.springframework.web.bind.annotation.*;
 
 
 
-@Controller
-@RequestMapping("/user")
+@RestController
+@RequestMapping("/api/user")
 public class UserController {
 
     @GetMapping
-    public String showUserInfo(@AuthenticationPrincipal User user, Model model) {
-        model.addAttribute("user", user);
-        return "user/info";
+    public User showUserInfo(@AuthenticationPrincipal User user) {
+        return user;
     }
 }

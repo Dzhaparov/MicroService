@@ -1,5 +1,7 @@
 package ru.itmentor.spring.boot_security.demo.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import ru.itmentor.spring.boot_security.demo.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -7,45 +9,38 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import ru.itmentor.spring.boot_security.demo.service.UsService;
 
+import java.util.List;
 
-@Controller
-@RequestMapping("/admin")
+
+@RestController
+@RequestMapping("/api/admin")
 public class AdminContorller {
     @Autowired
     private UsService userService;
-    // Главная страница со списком пользователей и формой добавления
-    @GetMapping("/")
-    public String index(Model model) {
-        model.addAttribute("users", userService.getAllUsers());
-        model.addAttribute("newUser", new User()); // для формы добавления
-        return "users";
+
+    // Получить список (JSON)
+    @GetMapping
+    public List<User> getAllUsers() {
+        return userService.getAllUsers();
     }
 
-    // Добавление пользователя
-    @PostMapping("/add")
-    public String addUser(@ModelAttribute("newUser") User user) {
+    // Создать (принимает JSON)
+    @PostMapping
+    public ResponseEntity<User> addUser(@RequestBody User user) {
         userService.saveUser(user);
-        return "redirect:/";
+        return new ResponseEntity<>(user, HttpStatus.CREATED);
     }
 
-    // Форма редактирования (отдельная страница)
-    @GetMapping("/edit/{id}")
-    public String editUser(@PathVariable("id") Long id, Model model) {
-        model.addAttribute("user", userService.getUserById(id));
-        return "edit";
+    // Получить одного для редактирования (JSON)
+    @GetMapping("/{id}")
+    public User getUser(@PathVariable Long id) {
+        return userService.getUserById(id);
     }
 
-    // Обновление данных пользователя
-    @PostMapping("/update")
-    public String updateUser(@ModelAttribute("user") User user) {
-        userService.updateUser(user);
-        return "redirect:/";
-    }
-
-    // Удаление пользователя
-    @GetMapping("/delete/{id}")
-    public String deleteUser(@PathVariable("id") Long id) {
+    // Удалить (возвращает статус "ОК")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);
-        return "redirect:/";
+        return ResponseEntity.ok().build();
     }
 }
